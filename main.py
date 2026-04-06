@@ -1,9 +1,10 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from datetime import date
 
 engine = create_engine("sqlite:///Hospital.db", echo=False)
 Base = declarative_base()
-session = sessionmaker(bind=engine)
+Session = sessionmaker(bind=engine)
 
 
 class Medico(Base):
@@ -13,12 +14,12 @@ class Medico(Base):
     nome = Column(String(100), nullable=False)
     especialidade  = Column(String(100))
 
-    atendimentos = relationship("atendimento", back_populates="medico", cascade="all, delete-orphan")
+    atendimentos = relationship("Atendimento", back_populates="medico", cascade="all, delete-orphan")
 
     def __repr__(self):
-        return f'paciente(id={self.id}, nome={self.id})'
+        return f'paciente(id={self.id}, nome={self.nome})'
     
-
+  
 class Paciente(Base):
     __tablename__ = "pacientes"
 
@@ -26,7 +27,7 @@ class Paciente(Base):
     nome = Column(String(100), nullable=False)
     cpf  = Column(String(14), unique=True)
 
-    atendimentos = relationship("atendimento", back_populates="paciente", cascade="all, delete-orphan")
+    atendimentos = relationship("Atendimento", back_populates="paciente", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Paciente(id={self.id}, nome='{self.nome}')>"
@@ -50,4 +51,40 @@ class Atendimento(Base):
         
 
 Base.metadata.create_all(engine)
+
+# Criando o CRUD 
+
+
+# Create
+
+def create():
+    with Session() as session:
+        try:
+            dr_pedro = Medico(nome="Pedro Santos", especialidade="neurocirurgiao")
+            dra_ana = Medico(nome="Ana Clara", especialidade="pediatra")
+            dr_felipe = Medico(nome="Felipe Abrel", especialidade="cardiologista")
+            
+            # Pacientes
+            tobias = Paciente(nome="Tobias Matias", cpf="333.333.333.33")
+            joao = Paciente(nome="Joao Mario", cpf="222.222.222.22")
+            cleber = Paciente(nome="Cleber Henrique", cpf="111.111.111.11")
+
+            session.add_all([dr_pedro, dra_ana, dr_felipe, tobias, joao, cleber])
+            session.flush()
+
+            session.add_all([
+                Atendimento(medico=dr_pedro,paciente=joao,data=date(2025, 1, 10),diagnostico="Hipertensão leve"),
+                Atendimento(medico=dra_ana,paciente=cleber,data=date(2025, 3, 24),diagnostico="Diabetes"),
+                Atendimento(medico=dr_felipe,paciente=tobias,data=date(2026, 7, 26),diagnostico="Pedra no rim")
+            ])
+
+            session.commit()
+            print("Dados inseridos no banco com sucesso")
+
+        except Exception as erro:
+            session.rollback()
+            print(f"Erro: {erro}")
+
+create()
+
 
