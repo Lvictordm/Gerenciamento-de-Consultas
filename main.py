@@ -112,4 +112,34 @@ def listar():
             session.rollback()
             print(f"Erro: {erro}")
 
-listar()
+#listar()
+
+def update():
+    with Session() as session:
+        try:
+            
+            atualizar_nome = input("Digite o nome do paciente: ").capitalize()
+            buscar_paciente = session.query(Paciente).filter_by(nome=atualizar_nome).first()
+            if not buscar_paciente:
+                print("Paciente não encontrado.")
+                return
+            buscar_medico = input(f"Digite o nome do Médico atual de {buscar_paciente.nome}: ").capitalize()
+            _atual = session.query(Medico).filter_by(nome=buscar_medico).first()
+            if not _atual:
+                print("Médico atual não encontrado.")
+                return
+            buscar_medico_novo = input("Digite o nome do Médico para transferir: ").capitalize()
+            novo_medico = session.query(Medico).filter_by(nome=buscar_medico_novo).first()
+            if not novo_medico:
+                print("Novo médico não encontrado.")
+                return
+            for atend in buscar_paciente.atendimentos:
+                if atend.medico_id == _atual.id:
+                    atend.medico = novo_medico
+            session.commit()
+            print("Médico atualizado com sucesso!")
+        except Exception as erro:
+            session.rollback()
+            print(f"Erro: {erro}")
+
+update()
