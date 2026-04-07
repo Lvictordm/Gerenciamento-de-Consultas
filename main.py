@@ -85,6 +85,31 @@ def create():
             session.rollback()
             print(f"Erro: {erro}")
 
-create()
+#create()
 
 
+def listar():
+    with Session() as session:
+        try:
+            # Histórico de um paciente: navega paciente → atendimentos → médico
+            print("Histórico do João:")
+            joao = session.query(Paciente).filter_by(nome="Joao Mario").first()
+            for atend in joao.atendimentos:
+                print(f"  {atend.data} | Dr(a): {atend.medico.nome} | {atend.diagnostico}")
+
+            # Agenda de um médico: navega médico → atendimentos → paciente
+            print("\nAtendimentos da Dra. Ana Silva:")
+            dra = session.query(Medico).filter_by(nome="Ana Clara").first()
+            for atend in dra.atendimentos:
+                print(f"  {atend.data} | Paciente: {atend.paciente.nome} | {atend.diagnostico}")
+
+            # Listando todos os atendimentos diretamente
+            print("\nTodos os atendimentos:")
+            for atend in session.query(Atendimento).all():
+                print(f"  {atend.data} | {atend.medico.nome} → {atend.paciente.nome} | {atend.diagnostico}")
+
+        except Exception as erro:
+            session.rollback()
+            print(f"Erro: {erro}")
+
+listar()
